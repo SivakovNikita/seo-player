@@ -155,6 +155,7 @@ function CreatePlaylist() {
             <h2 className={styles.section_title}>2. Куда публикуем</h2>
             <p className={styles.section_hint}>Выберите один вариант: плейлист, плеербар или embed-плеер.</p>
             <CheckBox handler={handleOptionChange} selected={selectedOption} />
+            {selectedOption === 'embedplayer' ? <UploadTrack /> : null}
           </section>
 
           <section className={styles.section}>
@@ -164,32 +165,36 @@ function CreatePlaylist() {
                 ? 'Треков пока нет. Добавьте первый трек кнопкой ниже.'
                 : `Треков в плейлисте: ${tracks.length}. Все поля обязательны.`}
             </p>
+            {tracks.map((track, index) => (
+              <TrackForm
+                key={index}
+                track={track}
+                index={index}
+                handleChange={handleChange}
+                handleDeleteTrack={handleDeleteTrack}
+              />
+            ))}
+            <button
+              type="button"
+              className={clsx(styles.button, styles.button_secondary)}
+              onClick={handleAddTrack}
+            >
+              {tracks.length > 0 ? '+ Добавить ещё трек' : '+ Добавить трек'}
+            </button>
           </section>
-
-          {tracks.map((track, index) => (
-            <TrackForm
-              key={index}
-              track={track}
-              index={index}
-              handleChange={handleChange}
-              handleDeleteTrack={handleDeleteTrack}
-            />
-          ))}
-          {selectedOption === 'embedplayer' ? <UploadTrack /> : null}
         </form>
 
-        <div className={styles.actions}>
-          <button className={clsx(styles.button, styles.button_secondary)} onClick={handleAddTrack}>
-            {tracks.length > 0 ? '+ Добавить ещё трек' : '+ Добавить трек'}
+        <section className={styles.section}>
+          <h2 className={styles.section_title}>4. Публикация</h2>
+          <p className={styles.section_hint}>
+            {playlistName
+              ? 'Проверьте название и треки, затем опубликуйте плейлист.'
+              : 'Сначала введите название плейлиста в пункте 1.'}
+          </p>
+          <button className={styles.button} onClick={createPlaylist} disabled={!playlistName}>
+            Сохранить и опубликовать плейлист
           </button>
-          {playlistName ? (
-            <button className={styles.button} onClick={createPlaylist}>
-              Сохранить и опубликовать плейлист
-            </button>
-          ) : (
-            <p className={styles.section_hint}>Введите название плейлиста, чтобы открыть сохранение.</p>
-          )}
-        </div>
+        </section>
 
         {createdPlaylist && (
           <div>
