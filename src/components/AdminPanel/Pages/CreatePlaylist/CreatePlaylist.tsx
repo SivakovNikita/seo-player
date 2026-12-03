@@ -111,12 +111,16 @@ function CreatePlaylist() {
   return (
     <div className={styles.page_container}>
       <div className={styles.admin_panel_container}>
-        <h1>Создайте новый SEO-плейлист</h1>
+        <h1>Новый SEO-плейлист</h1>
 
         <form>
-          <div className={styles.text_block}>
-            <label className={styles.text_block_label}>Введите название нового плейлиста</label>
+          <section className={styles.section}>
+            <h2 className={styles.section_title}>1. Основное</h2>
+            <label className={styles.text_block_label} htmlFor="playlistName">
+              Название плейлиста (латиницей, без пробелов)
+            </label>
             <input
+              id="playlistName"
               ref={inputRef}
               className={clsx(styles.input, {
                 [styles.input_valid]: isValidName,
@@ -130,11 +134,14 @@ function CreatePlaylist() {
             />
             {!isValidName ? (
               <div className={styles.error_plate}>
-                <span>Плейлист с таким названием уже существует 😭</span>
+                Плейлист с таким названием уже существует
               </div>
             ) : null}
-            <label>Введите title нового плейлиста</label>
+            <label className={styles.text_block_label} htmlFor="playlistTitle">
+              Заголовок (title)
+            </label>
             <input
+              id="playlistTitle"
               className={styles.input}
               type="text"
               placeholder="Новогодний плейлист от Звук Бизнес"
@@ -142,8 +149,23 @@ function CreatePlaylist() {
               onChange={(e) => setPlaylistTitle(e.target.value)}
               required
             />
+          </section>
+
+          <section className={styles.section}>
+            <h2 className={styles.section_title}>2. Куда публикуем</h2>
+            <p className={styles.section_hint}>Выберите один вариант: плейлист, плеербар или embed-плеер.</p>
             <CheckBox handler={handleOptionChange} selected={selectedOption} />
-          </div>
+          </section>
+
+          <section className={styles.section}>
+            <h2 className={styles.section_title}>3. Треки</h2>
+            <p className={styles.section_hint}>
+              {tracks.length === 0
+                ? 'Треков пока нет. Добавьте первый трек кнопкой ниже.'
+                : `Треков в плейлисте: ${tracks.length}. Все поля обязательны.`}
+            </p>
+          </section>
+
           {tracks.map((track, index) => (
             <TrackForm
               key={index}
@@ -156,19 +178,23 @@ function CreatePlaylist() {
           {selectedOption === 'embedplayer' ? <UploadTrack /> : null}
         </form>
 
-        <button className={styles.button} onClick={handleAddTrack}>
-          {tracks.length > 0 ? 'Добавить еще один трек' : 'Добавить трек'}
-        </button>
-        {playlistName && (
-          <button className={styles.button} onClick={createPlaylist}>
-            Сохранить и опубликовать плейлист
+        <div className={styles.actions}>
+          <button className={clsx(styles.button, styles.button_secondary)} onClick={handleAddTrack}>
+            {tracks.length > 0 ? '+ Добавить ещё трек' : '+ Добавить трек'}
           </button>
-        )}
+          {playlistName ? (
+            <button className={styles.button} onClick={createPlaylist}>
+              Сохранить и опубликовать плейлист
+            </button>
+          ) : (
+            <p className={styles.section_hint}>Введите название плейлиста, чтобы открыть сохранение.</p>
+          )}
+        </div>
 
         {createdPlaylist && (
           <div>
             <Link href={`/players/${toPascalCase(playlistName)}Playlist`}>
-              <button className={styles.button}>Cсылка на новый плейлист!</button>
+              <button className={styles.button}>Открыть новый плейлист</button>
             </Link>
             <IframeTemplate src={toPascalCase(playlistName)} />
           </div>
