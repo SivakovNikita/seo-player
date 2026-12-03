@@ -39,8 +39,7 @@ const SignInForm = () => {
       const text = first?.longMessage || first?.message || error?.message || 'Неизвестная ошибка';
       const code = first?.code ? ` [${first.code}]` : '';
       console.error('Sign-in error:', error);
-      const shown = JSON.stringify(email).replace(/[^\x00-\x7F]/g, (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
-      setError(`Ошибка входа: ${text}${code}. Введено: ${shown} (длина ${email.length})`);
+      setError(`Ошибка входа: ${text}${code}`);
     }
   };
 
