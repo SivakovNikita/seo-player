@@ -1,9 +1,9 @@
-import { SignInButton, useSignIn } from '@clerk/nextjs';
+import { useSignIn } from '@clerk/nextjs';
 import { useRouter } from 'next/router';
 import styles from './SignInForm.module.scss';
 
 const SignInForm = () => {
-  const { signIn } = useSignIn();
+  const { isLoaded, signIn, setActive } = useSignIn();
   const router = useRouter();
 
   const handleSubmit = async (event) => {
@@ -13,8 +13,8 @@ const SignInForm = () => {
     const email = String(formData.get('email')) ?? '';
     const password = String(formData.get('password')) ?? '';
 
-    if (!signIn) {
-      console.error('signIn is undefined');
+    if (!isLoaded || !signIn) {
+      console.error('Clerk is not loaded yet');
       return;
     }
 
@@ -25,13 +25,13 @@ const SignInForm = () => {
       });
 
       if (result.status === 'complete') {
-        console.log('User signed in!', result);
+        await setActive({ session: result.createdSessionId });
         router.push('/admin');
       } else {
         console.log('Additional steps required', result);
       }
     } catch (error) {
-      console.error('Sign-in error:', error.errors[0]?.message || error.message);
+      console.error('Sign-in error:', error?.errors?.[0]?.message || error?.message);
     }
   };
 
@@ -62,11 +62,9 @@ const SignInForm = () => {
             type="password"
             required
           />
-          <SignInButton forceRedirectUrl="/admin">
-            <button className={styles.button} type="submit">
-              Войти
-            </button>
-          </SignInButton>
+          <button className={styles.button} type="submit">
+            Войти
+          </button>
         </form>
       </div>
     </div>
