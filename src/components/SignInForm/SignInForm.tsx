@@ -1,13 +1,16 @@
 import { useSignIn } from '@clerk/nextjs';
 import { useRouter } from 'next/router';
+import { useState } from 'react';
 import styles from './SignInForm.module.scss';
 
 const SignInForm = () => {
   const { isLoaded, signIn, setActive } = useSignIn();
   const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    setError(null);
     const formData = new FormData(event.target);
 
     const email = String(formData.get('email')) ?? '';
@@ -29,9 +32,14 @@ const SignInForm = () => {
         router.push('/admin');
       } else {
         console.log('Additional steps required', result);
+        setError(`Требуется доп. шаг входа: ${result.status}`);
       }
     } catch (error) {
-      console.error('Sign-in error:', error?.errors?.[0]?.message || error?.message);
+      const first = error?.errors?.[0];
+      const text = first?.longMessage || first?.message || error?.message || 'Неизвестная ошибка';
+      const code = first?.code ? ` [${first.code}]` : '';
+      console.error('Sign-in error:', error);
+      setError(`Ошибка входа: ${text}${code}`);
     }
   };
 
@@ -62,6 +70,11 @@ const SignInForm = () => {
             type="password"
             required
           />
+          {error && (
+            <p role="alert" style={{ color: '#c00', margin: '12px 0' }}>
+              {error}
+            </p>
+          )}
           <button className={styles.button} type="submit">
             Войти
           </button>
